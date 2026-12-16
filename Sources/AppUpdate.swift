@@ -44,16 +44,16 @@ struct PublicAppRelease {
     @Published private(set) var available: PublicAppRelease?
     let currentVersion: String
     private let defaults: UserDefaults
-    private let session: URLSession
+    private let network: UpdateNetwork
     private var task: Task<Void, Never>?
-    init(defaults: UserDefaults = .standard, session: URLSession? = nil, currentVersion: String? = nil) {
+    init(defaults: UserDefaults = .standard, session: URLSession? = nil, currentVersion: String? = nil, fallback: URL = URL(fileURLWithPath: "/usr/bin/curl")) {
         self.defaults = defaults
         self.currentVersion = currentVersion ?? (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0")
         automatic = defaults.object(forKey: "automaticallyCheckForUpdates") as? Bool ?? true
         let configuration = URLSessionConfiguration.ephemeral
-        configuration.timeoutIntervalForRequest = 60
+        configuration.timeoutIntervalForRequest = 15
         configuration.timeoutIntervalForResource = 300
-        self.session = session ?? URLSession(configuration: configuration)
+        self.network = UpdateNetwork(session: session ?? URLSession(configuration: configuration), curl: fallback)
     }
     func checkAutomatically(now: Date = Date()) {
         guard automatic, now.timeIntervalSince1970 - defaults.double(forKey: "lastAppUpdateCheck") >= 24 * 60 * 60 else { return }
@@ -70,7 +70,7 @@ struct PublicAppRelease {
                 var request = URLRequest(url: PublicAppRelease.apiURL)
                 request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
                 request.setValue("Kino/\(currentVersion)", forHTTPHeaderField: "User-Agent")
-                let (data, response) = try await session.data(for: request)
+                let (data, response) = try await network.data(for: request)
                 try Task.checkCancellation()
                 guard let response = response as? HTTPURLResponse else { throw KinoError("GitHub returned an invalid response.") }
                 if response.statusCode == 404 { status = "No public release is available yet."; return }
@@ -101,12 +101,12 @@ struct PublicAppRelease {
                 try fm.createDirectory(at: workspace, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
                 let name = try candidate.release.zipName
                 for file in [name, name + ".sha256"] {
-                    let (temporary, response) = try await session.download(from: candidate.assetURL(file))
-                    defer { try? fm.removeItem(at: temporary) }
+                    let destination = workspace.appendingPathComponent(file)
+                    let asset = try candidate.release.asset(named: file)
+                    let response = try await network.download(from: candidate.assetURL(file), to: destination, maximum: asset.size)
                     try Task.checkCancellation()
                     guard let response = response as? HTTPURLResponse, response.statusCode == 200,
-                          try temporary.resourceValues(forKeys: [.fileSizeKey]).fileSize.map(Int64.init) == candidate.release.asset(named: file).size else { throw KinoError("The update download is incomplete.") }
-                    try fm.moveItem(at: temporary, to: workspace.appendingPathComponent(file))
+                          try destination.resourceValues(forKeys: [.fileSizeKey]).fileSize.map(Int64.init) == asset.size else { throw KinoError("The update download is incomplete.") }
                 }
                 status = "Verifying update…"
                 let prepared = try await Task.detached(priority: .userInitiated) {

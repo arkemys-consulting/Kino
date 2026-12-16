@@ -1,8 +1,6 @@
 KINO — macOS 13 ou version ultérieure · Apple Silicon uniquement
 
-1. Double-cliquez « Installer maj-kino.command » pour installer Kino dans
-   /Applications/Kino.app. L’ancienne app située dans Applications/Apps
-   n’est retirée qu’après le lancement vérifié de la nouvelle copie.
+1. Glissez Kino.app dans Applications, puis ouvrez Kino.
 2. Votre CLI Homebrew est détecté automatiquement. Si nécessaire :
    brew install mkvtoolnix
 3. Ouvrez Kino. Déposez un ISO, un dossier BDMV ou un fichier MKV.
@@ -22,7 +20,16 @@ Pour une playlist Blu-ray, le bouton ouvre le M2TS du segment le plus long ;
 son nom est affiché. Ouvrez Source Files pour lire les autres M2TS séparément.
 Il s’agit des fichiers source, sans assemblage, découpe ou réencodage.
 
-COMMANDES TERMINAL — installation initiale
+MISES À JOUR DANS KINO
+
+Kino → Check for Updates… ouvre la fenêtre de mise à jour.
+Install and Relaunch télécharge, vérifie, installe et relance Kino.
+Aucun compte GitHub ni GitHub CLI n’est nécessaire pour cette fenêtre.
+La vérification automatique, une fois par jour au plus, se désactive dans
+Settings → General → Automatically check for updates.
+Terminez les opérations média avant d’installer une mise à jour.
+
+COMMANDES TERMINAL — installation optionnelle
 
 Dans ce DMG, double-cliquez une fois sur « Installer maj-kino.command ».
 Il installe Kino dans /Applications/Kino.app et la commande dans ~/.local/bin,

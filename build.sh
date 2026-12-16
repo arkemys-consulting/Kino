@@ -9,7 +9,7 @@ VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resour
 echo "enum KinoBuild { static let version = \"$VERSION\" }" > "$BUILD_DIR/BuildVersion.swift"
 xcrun swiftc -swift-version 5 -parse-as-library -O -target arm64-apple-macosx13.0 \
   -module-cache-path "$BUILD_DIR/ModuleCache" \
-  Sources/Core.swift Sources/Editing.swift Sources/Workflow.swift Sources/ISO.swift Sources/MakeMKV.swift Sources/BluRayBackup.swift Sources/MediaInfo.swift Sources/BDInfo.swift Sources/DependencyInstaller.swift Sources/Library.swift Sources/UpdaterSupport.swift Sources/AppUpdate.swift Sources/KinoApp.swift -o "$DIST_DIR/Kino.app/Contents/MacOS/Kino"
+  Sources/Core.swift Sources/Editing.swift Sources/Workflow.swift Sources/ISO.swift Sources/MakeMKV.swift Sources/BluRayBackup.swift Sources/MediaInfo.swift Sources/BDInfo.swift Sources/DependencyInstaller.swift Sources/Library.swift Sources/UpdaterSupport.swift Sources/UpdateNetwork.swift Sources/AppUpdate.swift Sources/KinoApp.swift -o "$DIST_DIR/Kino.app/Contents/MacOS/Kino"
 mkdir -p "$DIST_DIR/Kino.app/Contents/Helpers"
 xcrun swiftc -swift-version 5 -parse-as-library -O -target arm64-apple-macosx13.0 \
   -module-cache-path "$BUILD_DIR/ModuleCache" Sources/Core.swift Sources/Editing.swift Sources/Workflow.swift Sources/ISO.swift Sources/MakeMKV.swift Sources/BluRayBackup.swift Sources/BluRayWorkerMain.swift \

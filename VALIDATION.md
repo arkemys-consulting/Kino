@@ -185,3 +185,5 @@ The production native batch sheet was exercised in an isolated app: Clear was en
 - Auth-free requests, current/newer installed versions, persistent automatic-check preference, daily throttling, silent background errors and visible manual failures, including a repository with no release yet.
 - Signed app-only installation in isolated directories, existing command refresh, no shell edits or unwanted command installation, and the existing transactional rollback and no-downgrade checks.
 - Update downloads use HTTPS and the same checksum, signature and architecture verification as the terminal updater. The native popup disables installation during active media work; an external helper requests normal termination and relaunches the installed app.
+
+- Native network failure recovery through the bundled macOS curl, HTTPS-only redirects, no curlrc or credentials, byte limits, and cancellation of an observed owned network subprocess. Public API and complete ZIP/checksum downloads are checked separately against the real public release.

@@ -3,11 +3,13 @@ import Foundation
 final class UpdateProtocol: URLProtocol {
     static var data = Data()
     static var code = 200
+    static var failNetwork = false
     static var requests: [URLRequest] = []
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
         Self.requests.append(request)
+        if Self.failNetwork { client?.urlProtocol(self, didFailWithError: URLError(.cannotConnectToHost)); return }
         client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: Self.code, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: Self.data)
         client?.urlProtocolDidFinishLoading(self)
@@ -79,6 +81,51 @@ final class UpdateProtocol: URLProtocol {
         UpdateProtocol.code = 404
         failed.check(); try await wait(failed)
         try expect(failed.available == nil && failed.issue == nil, "A repository without a release is handled safely")
+        let fallbackFolder = FileManager.default.temporaryDirectory.appendingPathComponent("kino-fallback-test-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: fallbackFolder, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: fallbackFolder) }
+        let fixture = try metadata()
+        try fixture.write(to: fallbackFolder.appendingPathComponent("response.json"))
+        let executable = fallbackFolder.appendingPathComponent("curl-standin.py")
+        let script = """
+        #!/usr/bin/env python3
+        import sys, pathlib, os, time, json
+        root = pathlib.Path(__file__).parent
+        args = sys.argv[1:]
+        (root / "arguments.json").write_text(json.dumps(args))
+        if (root / "sleep").exists():
+            (root / "started").write_text(str(os.getpid()))
+            time.sleep(20)
+        pathlib.Path(args[args.index("--output") + 1]).write_bytes((root / "response.json").read_bytes())
+        print("200", end="")
+        """
+        try Data(script.utf8).write(to: executable)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: executable.path)
+        UpdateProtocol.failNetwork = true
+        let recovery = AppUpdateController(defaults: defaults, session: session, currentVersion: "1.14.7", fallback: executable)
+        recovery.check(manual: false); try await wait(recovery)
+        try expect(recovery.available != nil && recovery.issue == nil, "A native network failure recovers through the macOS transport")
+        let arguments = try JSONSerialization.jsonObject(with: Data(contentsOf: fallbackFolder.appendingPathComponent("arguments.json"))) as! [String]
+        try expect(arguments.first == "--disable" && arguments.contains("--proto-redir") && arguments.contains("=https") && !arguments.contains("--insecure") && !arguments.contains(where: { $0.contains("Authorization") }), "Fallback ignores curlrc, keeps TLS verification and HTTPS redirects, and sends no credentials")
+        let downloaded = fallbackFolder.appendingPathComponent("download")
+        let network = UpdateNetwork(session: session, curl: executable)
+        _ = try await network.download(from: PublicAppRelease.apiURL, to: downloaded, maximum: 4096)
+        try expect(try Data(contentsOf: downloaded) == fixture, "Archive downloads use the same cancellable fallback")
+        let limited = fallbackFolder.appendingPathComponent("limited")
+        do { _ = try await network.download(from: PublicAppRelease.apiURL, to: limited, maximum: 1); throw KinoError("Oversized data accepted") }
+        catch let e as KinoError where e.localizedDescription == "Oversized data accepted" { throw e }
+        catch { count += 1; print("PASS: Oversized fallback downloads rejected") }
+        try Data().write(to: fallbackFolder.appendingPathComponent("sleep"))
+        let running = AppUpdateController(defaults: defaults, session: session, currentVersion: "1.14.7", fallback: executable)
+        running.check(manual: false)
+        let started = fallbackFolder.appendingPathComponent("started")
+        let deadline = Date().addingTimeInterval(5)
+        while !FileManager.default.fileExists(atPath: started.path) && Date() < deadline { try await Task.sleep(nanoseconds: 10_000_000) }
+        try expect(FileManager.default.fileExists(atPath: started.path), "Cancellation test observes its own active network subprocess")
+        let pid = Int32(try String(contentsOf: started, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines))!
+        await running.stopForQuit()
+        try expect(!running.busy && running.issue == nil && kill(pid, 0) != 0, "Normal quit cancels and awaits the observed network subprocess")
+        UpdateProtocol.failNetwork = false
         let stopped = AppUpdateController(defaults: defaults, session: session, currentVersion: "1.14.7")
         stopped.check()
         await stopped.stopForQuit()

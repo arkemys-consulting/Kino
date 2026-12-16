@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "kino",
   "bundleIdentifier": "fr.arkemys.kino",
-  "version": "1.15.0",
-  "build": "41",
+  "version": "1.15.1",
+  "build": "42",
   "minimumSystemVersion": "13.0"
 }
