@@ -1,0 +1,13 @@
+{
+  "version": "26.10",
+  "projectURL": "https://mediaarea.net/MediaInfo",
+  "upstreamURL": "https://mediaarea.net/download/binary/mediainfo/26.10/MediaInfo_CLI_26.10_Mac.dmg",
+  "upstreamSHA256": "2345a52f6e5281a15e9ef87acbe5756a9c4727d5629873c013f148a8f82525ab",
+  "archive": "MediaInfo-26.10-arm64.tar.gz",
+  "archiveSHA256": "0000799ea645db121b1d70ad1a2fa09d1099cce2709071823c02f0ecfa1b0265",
+  "executableSHA256": "cd2c673cb53bfad517aec24824b0d0e12a006f37d16440092e1301ee086f4e97",
+  "architecture": "arm64",
+  "minimumMacOS": "11.0",
+  "license": "BSD-2-Clause",
+  "modifications": "Only the ARM64 slice of the official macOS CLI is distributed. No analyzer source changes. Kino applies its own ad-hoc signature."
+}

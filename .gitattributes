@@ -1,0 +1,3 @@
+# Preserve upstream license and generated notice formatting verbatim.
+ThirdParty/** -whitespace
+*.tar.gz binary

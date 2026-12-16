@@ -1,0 +1,77 @@
+KINO — macOS 13 ou version ultérieure · Apple Silicon uniquement
+
+1. Double-cliquez « Installer maj-kino.command » pour installer Kino dans
+   /Applications/Kino.app. L’ancienne app située dans Applications/Apps
+   n’est retirée qu’après le lancement vérifié de la nouvelle copie.
+2. Votre CLI Homebrew est détecté automatiquement. Si nécessaire :
+   brew install mkvtoolnix
+3. Ouvrez Kino. Déposez un ISO, un dossier BDMV ou un fichier MKV.
+4. Vérifiez le film principal, cochez les bonus et choisissez vos pistes.
+5. Choisissez le dossier de sortie, puis cliquez sur Create MKV.
+
+Pour revenir à l’écran vide : Close Source à côté d’Open Source
+ou menu File → Close Source. Aucun original ni MKV créé n’est supprimé.
+L’ISO monté par Kino est éjecté après la fermeture des lectures de pistes.
+Cette commande est indisponible pendant une conversion ou la découverte
+initiale d’une source.
+
+Pour identifier un titre, cliquez sur Open in IINA ou Open in VLC dans le panneau
+de droite. Le lecteur choisi dans Settings doit être installé séparément.
+Le MKV ou M2TS original s’ouvre dans ce lecteur.
+Pour une playlist Blu-ray, le bouton ouvre le M2TS du segment le plus long ;
+son nom est affiché. Ouvrez Source Files pour lire les autres M2TS séparément.
+Il s’agit des fichiers source, sans assemblage, découpe ou réencodage.
+
+COMMANDES TERMINAL — installation initiale
+
+Dans ce DMG, double-cliquez une fois sur « Installer maj-kino.command ».
+Il installe Kino dans /Applications/Kino.app et la commande dans ~/.local/bin,
+puis ajoute ce dossier au PATH de zsh sans remplacer vos réglages.
+Rouvrez Terminal après cette première installation.
+
+Le dépôt est public. La commande optionnelle maj-kino utilise GitHub CLI,
+qui nécessite sa propre connexion. Le téléchargement manuel ne nécessite
+aucun compte GitHub.
+Si nécessaire, faites une fois :
+  brew install gh
+  gh auth login --hostname github.com
+
+Ensuite, tapez simplement :
+  maj-kino
+
+La dernière release est téléchargée et vérifiée, puis Kino est fermé
+normalement, remplacé dans Applications et relancé. Une opération en
+cours peut demander votre confirmation dans Kino. En cas d’échec, l’app
+et la commande précédentes sont restaurées. Aucun arrêt forcé.
+
+  maj-kino --check     Vérifier la version sans installer ni relancer.
+  maj-kino --version   Afficher la version de la commande.
+
+Si une ancienne version est installée dans Applications/Apps, utilisez une fois
+« Installer maj-kino.command » de ce nouveau DMG : l’app et la commande sont
+mises à jour ensemble. Le déplacement manuel de l’app ne met pas la commande
+maj-kino à jour.
+
+MKVToolNix reste indépendant. Vous pouvez le mettre à jour sans réinstaller
+Kino : brew upgrade mkvtoolnix. Aucun MKVToolNix.app n’est nécessaire.
+Sa version et son chemin sont dans Kino → Settings… → MKVToolNix (⌘,).
+Si son emplacement change, ouvrez ces réglages puis Locate mkvmerge…
+et choisissez l’exécutable mkvmerge.
+
+La qualité originale est conservée : pas de réencodage. Chaque titre choisi
+produit son propre MKV. Les fichiers déjà présents ne sont jamais écrasés.
+
+Pour retirer des pistes d’un MKV : déposez le fichier, décochez les pistes
+audio et sous-titres à supprimer, puis cliquez sur Create MKV. Le nouveau
+fichier porte par défaut le suffixe « - edited ». L’original reste intact.
+La vidéo et les pistes conservées sont copiées sans réencodage, sans perte.
+
+Cette première version est signée localement, mais non notarée par Apple.
+Si macOS bloque l’ouverture, utilisez l’option normale Open Anyway dans
+System Settings → Privacy & Security. Ne désactivez aucune protection.
+
+Les sources importées directement doivent être lisibles et non chiffrées.
+La préparation de sources chiffrées nécessite MakeMKV, installé et activé
+séparément. Le titre le plus long est une suggestion : vérifiez l’édition.
+
+Code et mises à jour : dépôt GitHub public arkemys-consulting/kino.

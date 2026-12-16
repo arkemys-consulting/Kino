@@ -1,0 +1,52 @@
+name: Build macOS app
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apple_silicon:
+    runs-on: macos-15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Require a new version for this commit
+        run: python3 scripts/versioning.py check --base HEAD^
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.100.1 --profile minimal --target aarch64-apple-darwin
+      - name: Build Apple Silicon app
+        run: ./build.sh
+      - name: Verify Apple Silicon binaries
+        run: |
+          test "$(uname -m)" = arm64
+          for BINARY in Livraison/Kino.app/Contents/MacOS/Kino Livraison/Kino.app/Contents/MacOS/maj-kino Livraison/Kino.app/Contents/Helpers/bdinfo-rs Livraison/Kino.app/Contents/Helpers/kino-bluray Livraison/Kino.app/Contents/Helpers/mediainfo; do
+            test "$(lipo -archs "$BINARY")" = arm64
+          done
+          codesign --verify --deep --strict Livraison/Kino.app
+      - name: Test updater transactions and version rules
+        run: Tests/updater-test.sh
+      - name: Install media regression test tools
+        run: brew install mkvtoolnix ffmpeg
+      - name: Test imports, source removal and owned ISO cleanup
+        run: Tests/test.sh
+      - name: Test lossless late-stream Blu-ray playlists
+        run: Tests/playlist-test.sh
+      - name: Package verified app and command installer
+        run: ./package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kino-macOS-arm64
+          path: |
+            Livraison/*.zip
+            Livraison/*.sha256
+            Livraison/*.dmg
+      - name: Publish the verified public release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/publish-release.sh

@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.build/
+Livraison/
+*.dmg
+*.iso
+*.mkv
+*.m2ts
+*.partial*
+DerivedData/
+Preuves/
+*.xcuserstate
+

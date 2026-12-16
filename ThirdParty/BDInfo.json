@@ -1,0 +1,24 @@
+{
+  "name": "bdinfo-rs",
+  "version": "5.0.0",
+  "rustToolchain": "1.100.1",
+  "target": "aarch64-apple-darwin",
+  "upstream": [
+    {
+      "crate": "bdinfo-rs",
+      "version": "5.0.0",
+      "sha256": "daf4406cb47c5eec9b1535f91036bcf21c052035f52fe1a9a9b4988dbb6b8475",
+      "url": "https://crates.io/api/v1/crates/bdinfo-rs/5.0.0/download"
+    },
+    {
+      "crate": "bdinfo-rs-core",
+      "version": "5.0.0",
+      "sha256": "665d2eb33230b049ee2655a26270509704eac56804924b6b0e937445ead29e07",
+      "url": "https://crates.io/api/v1/crates/bdinfo-rs-core/5.0.0/download"
+    }
+  ],
+  "license": "LGPL-2.1-or-later",
+  "modifications": "No analyzer source changes; offline Cargo vendor configuration added.",
+  "sourceArchive": "bdinfo-rs-5.0.0-source.tar.gz",
+  "sourceArchiveSHA256": "732ccc4dcee822c33d785ac88fe839fe889e3a347bcb4edac4fbe378bdb26699"
+}
