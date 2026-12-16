@@ -70,6 +70,24 @@ struct KinoUpdateCommand {
             print("maj-kino : met à jour /Applications/Kino.app depuis la dernière release GitHub publique et relance Kino.\nmaj-kino --check : affiche la dernière version sans rien modifier.\nmaj-kino --version : version de cette commande.")
             return
         }
+        if args.count == 3 && args[0] == "--install-app-update" {
+            let source = URL(fileURLWithPath: args[1]).standardizedFileURL
+            let workspace = try KinoUpdater.appUpdateWorkspace(for: source)
+            defer { try? FileManager.default.removeItem(at: workspace) }
+            do {
+                let target = URL(fileURLWithPath: args[2]).standardizedFileURL
+                _ = try KinoUpdater.info(target)
+                try KinoUpdater.install(source, at: .init(app: target, home: paths.home), effects: effects, installCommandIfMissing: false)
+            } catch {
+                let app = NSApplication.shared
+                app.setActivationPolicy(.accessory); app.activate(ignoringOtherApps: true)
+                let alert = NSAlert(); alert.messageText = "Kino could not be updated"
+                alert.informativeText = error.localizedDescription
+                alert.addButton(withTitle: "OK"); alert.runModal()
+                throw error
+            }
+            return
+        }
         if args.count == 2 && args[0] == "--install-from" {
             let source = URL(fileURLWithPath: args[1]).standardizedFileURL
             print("Installation de Kino \(try KinoUpdater.version(source)) et de maj-kino…")

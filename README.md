@@ -42,6 +42,7 @@
 - **Read detailed media information.** The **ⓘ** button opens a complete standard MediaInfo report for the selected MKV or M2TS: container, video, audio, subtitles and chapters. Copy or save it as text. MediaInfo is included in Kino.
 - **Inspect a Blu-ray with the included bdinfo-rs.** Analyse a playlist or the whole disc and view, copy or save its full technical report. No separate analyzer installation is needed.
 - **Export to a NAS.** MKV exports support SMB destinations even when the share does not support atomic rename or hard links. Existing files are protected; the final filename can be visible during the compatibility copy. Full folder and ISO outputs require atomic-save support.
+- **Update inside Kino.** A native popup announces new GitHub releases and offers **Install and Relaunch**. Automatic checks run at most once a day and can be disabled; **Kino → Check for Updates…** is always available. No GitHub account or CLI is needed.
 - **Install MKVToolNix from Kino.** If the CLI is missing, install it with the Homebrew button in Settings. Homebrew must already be installed.
 
 ## Get started
@@ -138,7 +139,9 @@ Symbolic links and special files are rejected. Filesystem permissions and macOS 
 
 ## Updates
 
-Quit Kino, download the latest app from [Releases](https://github.com/arkemys-consulting/Kino/releases/latest), and replace the copy in Applications.
+Choose **Kino → Check for Updates…**, then **Install and Relaunch** in the update popup. Kino also checks automatically when opened, at most once every 24 hours; disable this in **Settings… → General → Automatically check for updates**. Checks contact the public GitHub releases API without authentication. Downloads are verified against the release checksum and digest, app signature, version and Apple Silicon binaries before installation. Finish any active media operation first. The installer quits Kino normally, replaces it at its current writable location and relaunches it; a failed launch restores the previous app. It preserves an existing `maj-kino` command without changing shell settings or creating that command for users who did not install it.
+
+For a manual update, quit Kino, download the latest app from [Releases](https://github.com/arkemys-consulting/Kino/releases/latest), and replace the copy in Applications. Older versions without the update popup need this one manual update.
 
 MKVToolNix is installed and updated independently:
 

@@ -15,6 +15,17 @@ import Darwin
         let root = URL(fileURLWithPath: CommandLine.arguments[1]), source = URL(fileURLWithPath: CommandLine.arguments[2])
         let fm = FileManager.default, runner = ProcessRunner()
         try fm.createDirectory(at: root, withIntermediateDirectories: true)
+        let updateWorkspace = fm.temporaryDirectory.appendingPathComponent("kino-app-update-\(UUID().uuidString)")
+        try fm.createDirectory(at: updateWorkspace.appendingPathComponent("unpacked"), withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: updateWorkspace) }
+        try expect(try KinoUpdater.appUpdateWorkspace(for: updateWorkspace.appendingPathComponent("unpacked/Kino.app")).path == updateWorkspace.path, "App helper accepts only its unique temporary workspace")
+        for bad in [root.appendingPathComponent("Kino.app"), updateWorkspace.appendingPathComponent("Kino.app"), updateWorkspace.appendingPathComponent("unpacked/Other.app")] {
+            try rejected("App helper rejects an unrelated cleanup path") { _ = try KinoUpdater.appUpdateWorkspace(for: bad) }
+        }
+        let redirected = fm.temporaryDirectory.appendingPathComponent("kino-app-update-\(UUID().uuidString)")
+        try fm.createSymbolicLink(at: redirected, withDestinationURL: updateWorkspace)
+        defer { try? fm.removeItem(at: redirected) }
+        try rejected("App helper refuses a symbolic-link workspace") { _ = try KinoUpdater.appUpdateWorkspace(for: redirected.appendingPathComponent("unpacked/Kino.app")) }
         let current = try KinoUpdater.version(source)
         try KinoUpdater.verifyBundle(source)
         try expect(try KinoVersion("1.10.0") > KinoVersion("1.9.9"), "Semantic version comparison is numeric")
@@ -234,6 +245,15 @@ import Darwin
         let beforeSymlinkQuits = events.quits, retainedHelper = try KinoUpdater.sha256(retained.command)
         try rejected("A symlinked legacy Apps folder cannot redirect migration") { try KinoUpdater.install(source, at: legacySymlink, effects: effects) }
         try expect(try KinoUpdater.version(retained.app) == KinoVersion("1.1.0") && KinoUpdater.sha256(retained.command) == retainedHelper && events.quits == beforeSymlinkQuits && !fm.fileExists(atPath: legacySymlink.app.path), "Redirected legacy app and command remain untouched without quitting Kino")
+
+        let appOnly = try paths("app-only-popup")
+        try KinoUpdater.install(source, at: appOnly, effects: effects, installCommandIfMissing: false)
+        try expect(try KinoUpdater.version(appOnly.app) == current && !fm.fileExists(atPath: appOnly.command.path), "Popup updates the app without installing an unwanted terminal command")
+        try expect(!fm.fileExists(atPath: appOnly.home.appendingPathComponent(".zshrc").path), "Popup never changes shell configuration")
+        try fm.removeItem(at: appOnly.app)
+        try oldInstall(appOnly)
+        try KinoUpdater.install(source, at: appOnly, effects: effects, installCommandIfMissing: false)
+        try expect(try KinoUpdater.sha256(appOnly.command) == KinoUpdater.sha256(source.appendingPathComponent("Contents/MacOS/maj-kino")), "Popup refreshes an already installed updater command")
 
         let rc = fresh.home.appendingPathComponent(".zshrc")
         let originalRC = "# user settings\nexport EXISTING_SETTING=kept\n"

@@ -58,6 +58,17 @@ enum KinoUpdater {
     static let helperIdentifier = "fr.arkemys.kino.updater"
     static let fm = FileManager.default
 
+    static func appUpdateWorkspace(for source: URL) throws -> URL {
+        let source = source.standardizedFileURL
+        let workspace = source.deletingLastPathComponent().deletingLastPathComponent()
+        let prefix = "kino-app-update-"
+        guard source.lastPathComponent == "Kino.app", source.deletingLastPathComponent().lastPathComponent == "unpacked",
+              workspace.lastPathComponent.hasPrefix(prefix), UUID(uuidString: String(workspace.lastPathComponent.dropFirst(prefix.count))) != nil,
+              workspace.deletingLastPathComponent().resolvingSymlinksInPath() == fm.temporaryDirectory.resolvingSymlinksInPath(),
+              (try workspace.resourceValues(forKeys: [.isSymbolicLinkKey])).isSymbolicLink != true else { throw KinoError("Invalid app-update workspace.") }
+        return workspace
+    }
+
     static func sha256(_ url: URL) throws -> String {
         let handle = try FileHandle(forReadingFrom: url)
         defer { try? handle.close() }
@@ -129,7 +140,7 @@ enum KinoUpdater {
 
     /// Verified files are prepared first. The app swap and the command replacement are atomic.
     /// If launch fails, restore both app and command; retain backups if rollback itself fails.
-    static func install(_ source: URL, at paths: UpdaterPaths, effects: UpdateEffects) throws {
+    static func install(_ source: URL, at paths: UpdaterPaths, effects: UpdateEffects, installCommandIfMissing: Bool = true) throws {
         let lockFolder = paths.home.appendingPathComponent("Library/Application Support/Kino")
         try fm.createDirectory(at: lockFolder, withIntermediateDirectories: true)
         let descriptor = lockFolder.appendingPathComponent("update.lock").withUnsafeFileSystemRepresentation { Darwin.open($0!, O_CREAT | O_RDWR, 0o600) }
@@ -152,6 +163,7 @@ enum KinoUpdater {
         }
         let legacySnapshot = try legacy.map { try sha256($0.appendingPathComponent("Contents/Info.plist")) + sha256($0.appendingPathComponent("Contents/MacOS/Kino")) }
         let hadCommand = fm.fileExists(atPath: paths.command.path)
+        let manageCommand = hadCommand || installCommandIfMissing
         if hadCommand { try verifyHelper(paths.command) }
         let parent = paths.app.deletingLastPathComponent()
         if !fm.fileExists(atPath: parent.path) {
@@ -161,7 +173,7 @@ enum KinoUpdater {
         guard (try parent.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])).isDirectory == true,
               (try parent.resourceValues(forKeys: [.isSymbolicLinkKey])).isSymbolicLink != true else { throw KinoError("Le dossier de destination doit être un vrai dossier Applications.") }
         guard fm.isWritableFile(atPath: parent.path) else { throw KinoError("Le dossier \(parent.path) n’est pas modifiable par ce compte. Installez Kino avec Finder, puis réessayez.") }
-        try fm.createDirectory(at: paths.command.deletingLastPathComponent(), withIntermediateDirectories: true)
+        if manageCommand { try fm.createDirectory(at: paths.command.deletingLastPathComponent(), withIntermediateDirectories: true) }
         let staging = parent.appendingPathComponent(".kino-update-\(UUID().uuidString)", isDirectory: true)
         try fm.createDirectory(at: staging, withIntermediateDirectories: false)
         let prepared = staging.appendingPathComponent("Kino.app")
@@ -176,14 +188,15 @@ enum KinoUpdater {
         do {
             try fm.copyItem(at: source, to: prepared)
             try verifyBundle(prepared)
-            try fm.copyItem(at: prepared.appendingPathComponent("Contents/MacOS/maj-kino"), to: helperNew)
-            try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: helperNew.path)
+            if manageCommand {
+                try fm.copyItem(at: prepared.appendingPathComponent("Contents/MacOS/maj-kino"), to: helperNew)
+                try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: helperNew.path)
+            }
             if hadCommand { try fm.copyItem(at: paths.command, to: helperBackup) }
             try effects.quit(); stopped = true
             try rename(prepared, to: paths.app, flags: exists ? UInt32(RENAME_SWAP) : UInt32(RENAME_EXCL))
             appChanged = true
-            try rename(helperNew, to: paths.command)
-            commandChanged = true
+            if manageCommand { try rename(helperNew, to: paths.command); commandChanged = true }
             launchAttempted = true
             try effects.launch(paths.app)
             try verifyBundle(paths.app, expected: version(source))

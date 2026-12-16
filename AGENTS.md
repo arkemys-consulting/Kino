@@ -22,3 +22,5 @@ Native macOS Blu-ray/MKV remuxing and folder-to-ISO app. SwiftUI GUI with an inc
 
 
 - Media Information uses the included ARM64 MediaInfo CLI, pinned to the official MediaArea distribution by ThirdParty/MediaInfo.json. Keep its license and dependency notices, verify the archive, and never download an analyzer at runtime. Preserve its standard English text verbatim without inventing fields. Playlist information must identify the actual M2TS being inspected. Cancel reads before releasing source mounts; cover actual reports and synthetic lifecycle/error cases separately.
+
+- Native app updates use the public GitHub release API without credentials or GitHub CLI. Keep automatic checks opt-out and daily, reject draft/prerelease or malformed assets, verify SHA-256/signature/version/ARM64 before handoff, and disable installation during media work. The isolated updater quits normally, preserves rollback, updates an existing command without changing shell settings, and may clean only its validated unique temporary workspace. Cover checks and failures in Tests/AppUpdateTests.swift and isolated installation in Tests/UpdaterTests.swift.

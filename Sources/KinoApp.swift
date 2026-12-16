@@ -6,11 +6,16 @@ import UserNotifications
 @main struct KinoApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject private var library = Library()
+    @StateObject private var updates = AppUpdateController.shared
+    @Environment(\.openWindow) private var openWindow
     var body: some Scene {
         Window("Kino", id: "main") {
             MainView().environmentObject(library)
                 .onAppear { delegate.library = library; NSApp.activate(ignoringOtherApps: true) }
                 .onOpenURL { library.open($0) }
+                .task { updates.checkAutomatically() }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in updates.checkAutomatically() }
+                .sheet(isPresented: $updates.isPresented) { AppUpdateView(updates: updates, working: library.scanning || library.exporting || library.creatingISO || library.usingMakeMKV || library.analysingBDInfo || library.analysingMediaInfo || library.installingMKVToolNix) }
         }
         .defaultSize(width: 1100, height: 740)
         .windowToolbarStyle(.unified)
@@ -30,6 +35,7 @@ import UserNotifications
                     if let folder = Bundle.main.resourceURL?.appendingPathComponent("ThirdParty") { NSWorkspace.shared.open(folder) }
                 }
             }
+            CommandGroup(after: .appInfo) { Button("Check for Updates…") { openWindow(id: "main"); updates.check() } }
             CommandGroup(replacing: .newItem) {
                 Button("Add Blu-ray or MKV Sources…") { library.chooseSource() }.keyboardShortcut("o").disabled(library.exporting || library.scanning || library.creatingISO || library.usingMakeMKV || library.analysingBDInfo || library.analysingMediaInfo || library.installingMKVToolNix)
                 Button("Create ISO from Folder…") { library.chooseISOSource() }.disabled(!library.canCreateISO)
@@ -77,7 +83,7 @@ import UserNotifications
             if alert.runModal() == .alertFirstButtonReturn { return .terminateCancel }
         }
         terminating = true
-        Task { await library.cleanup(); NSApp.reply(toApplicationShouldTerminate: true) }
+        Task { await AppUpdateController.shared.stopForQuit(); await library.cleanup(); NSApp.reply(toApplicationShouldTerminate: true) }
         return .terminateLater
     }
 }
@@ -728,6 +734,8 @@ struct BDInfoReportView: View {
 
 struct SettingsView: View {
     @EnvironmentObject var model: Library
+    @ObservedObject private var updates = AppUpdateController.shared
+    @Environment(\.openWindow) private var openWindow
     @State private var makeMKVLocationIssue: String?
     var body: some View {
         TabView(selection: $model.settingsTab) {
@@ -743,6 +751,10 @@ struct SettingsView: View {
     }
     private var general: some View {
         Form {
+            Section("Updates") {
+                Toggle("Automatically check for updates", isOn: $updates.automatic)
+                Button("Check for Updates…") { openWindow(id: "main"); updates.check() }
+            }
             Section("Playback") {
                 Picker("Default player", selection: $model.defaultPlayer) {
                     ForEach(MediaPlayer.allCases) { player in Text(player.name).tag(player) }

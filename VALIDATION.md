@@ -178,3 +178,10 @@ The README's MKVToolNix and BDInfo captures were refreshed, and a MediaInfo capt
 The workflow suite has 45 checks. A batch containing only a failed job enables Clear; clearing it persists an empty job list for the next launch. Mixed completed, warning, failed and cancelled history is removed while waiting/running jobs remain. The existing output file is preserved, and a real multi-source export still succeeds when old history is cleared during export.
 
 The production native batch sheet was exercised in an isolated app: Clear was enabled for a failed-only batch, removed it on click and became disabled once the list was empty. The sample output file remained present. The Decrypt Blu-ray sheet shows Output in the bottom action bar, and selecting Decrypted Folder from its native menu updates the value. No user media or installed app was modified.
+
+## Public in-app updates
+
+- Public REST metadata, stable release filtering, numeric versions, required ARM64 assets and SHA-256 digests, duplicate/malformed/missing asset rejection.
+- Auth-free requests, current/newer installed versions, persistent automatic-check preference, daily throttling, silent background errors and visible manual failures, including a repository with no release yet.
+- Signed app-only installation in isolated directories, existing command refresh, no shell edits or unwanted command installation, and the existing transactional rollback and no-downgrade checks.
+- Update downloads use HTTPS and the same checksum, signature and architecture verification as the terminal updater. The native popup disables installation during active media work; an external helper requests normal termination and relaunches the installed app.
