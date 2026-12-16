@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 KINO_RELEASE_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)"
 KINO_RELEASE_TAG="v$KINO_RELEASE_VERSION"
-KINO_RELEASE_REPO="arkemys-consulting/kino"
+KINO_RELEASE_REPO="arkemys-consulting/Kino"
 KINO_RELEASE_SHA="$(git rev-parse HEAD)"
 KINO_RELEASE_NOTES="$(mktemp "${TMPDIR:-/tmp}/kino-release-notes.XXXXXX")"
 trap 'rm -f "$KINO_RELEASE_NOTES"' EXIT

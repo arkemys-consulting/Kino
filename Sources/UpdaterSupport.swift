@@ -53,7 +53,7 @@ struct UpdateEffects {
 }
 
 enum KinoUpdater {
-    static let repository = "arkemys-consulting/kino"
+    static let repository = "arkemys-consulting/Kino"
     static let identifier = "fr.arkemys.kino"
     static let helperIdentifier = "fr.arkemys.kino.updater"
     static let fm = FileManager.default

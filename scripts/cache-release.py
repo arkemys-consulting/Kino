@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO = "arkemys-consulting/kino"
+REPO = "arkemys-consulting/Kino"
 
 def run(*args):
     return subprocess.check_output(args, cwd=ROOT, text=True)

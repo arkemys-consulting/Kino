@@ -48,7 +48,7 @@
 
 Kino requires **macOS 13 or later**, on **Apple Silicon only**.
 
-1. Download the Apple Silicon DMG or ZIP from [Releases](https://github.com/arkemys-consulting/kino/releases/latest), then move **Kino.app** into **Applications**.
+1. Download the Apple Silicon DMG or ZIP from [Releases](https://github.com/arkemys-consulting/Kino/releases/latest), then move **Kino.app** into **Applications**.
 2. Open Kino. If MKVToolNix is missing, choose **Settings… → MKVToolNix → Install MKVToolNix with Homebrew**. [Homebrew](https://brew.sh/) must already be installed; Kino does not install Homebrew itself.
 
 You can also install the CLI from Terminal:
@@ -138,7 +138,7 @@ Symbolic links and special files are rejected. Filesystem permissions and macOS 
 
 ## Updates
 
-Quit Kino, download the latest app from [Releases](https://github.com/arkemys-consulting/kino/releases/latest), and replace the copy in Applications.
+Quit Kino, download the latest app from [Releases](https://github.com/arkemys-consulting/Kino/releases/latest), and replace the copy in Applications.
 
 MKVToolNix is installed and updated independently:
 

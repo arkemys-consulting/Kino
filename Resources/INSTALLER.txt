@@ -74,4 +74,4 @@ Les sources importées directement doivent être lisibles et non chiffrées.
 La préparation de sources chiffrées nécessite MakeMKV, installé et activé
 séparément. Le titre le plus long est une suggestion : vérifiez l’édition.
 
-Code et mises à jour : dépôt GitHub public arkemys-consulting/kino.
+Code et mises à jour : dépôt GitHub public arkemys-consulting/Kino.
